@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collection Risks by Stage</title>
+  <style>
+    :root {
+      --bg: #f4f3f5;
+      --surface: #ffffff;
+      --panel: #e9e6df;
+      --ink: #000000;
+      --blue-light: #8dc8e8;
+      --blue-mid: #0078d4;
+      --blue-dark: #2a446f;
+      --border: #2a446f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      padding: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border: 2px solid var(--border);
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--blue-dark);
+    }
+    .panel {
+      border: 2px solid var(--border);
+      margin-bottom: 10px;
+      background: var(--panel);
+    }
+    button.trigger {
+      width: 100%;
+      min-height: 44px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--blue-dark);
+      background: var(--panel);
+      border: 0;
+      border-left: 6px solid var(--blue-mid);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    button.trigger[aria-expanded="true"] {
+      background: var(--blue-dark);
+      color: #ffffff;
+      border-left-color: var(--blue-light);
+    }
+    button.trigger:focus-visible {
+      outline: 3px solid var(--blue-mid);
+      outline-offset: -3px;
+    }
+    .content {
+      padding: 14px;
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+    }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    li:last-child { margin-bottom: 0; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="app" aria-labelledby="title">
+    <div class="badge">Practice - not graded</div>
+    <h1 id="title">Collection Risks by Stage</h1>
+    <div id="accordion"></div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      "stages": [
+        {
+          "id": "before",
+          "heading": "Before answers: Sampling, screening, quotas",
+          "items": [
+            "Sampling — Notice: invitation list comes from one channel. Check first: who is missing from the list.",
+            "Screening — Notice: records do not fit study rules. Check first: the written rule and the answers.",
+            "Quotas — Notice: one group is full and another is far behind. Check first: target and completed count per group."
+          ]
+        },
+        {
+          "id": "while",
+          "heading": "While answers arrive: Nonresponse",
+          "items": [
+            "Nonresponse — Notice: few replies from one group. Check first: invitations sent and replies received per group."
+          ]
+        },
+        {
+          "id": "inside",
+          "heading": "Inside the file: Duplicates, missing fields, inconsistent formats",
+          "items": [
+            "Duplicates — Notice: same code appears twice. Check first: invitation log and pilot notes (keep both rows).",
+            "Missing fields — Notice: blank in a qualifying field. Check first: whether the respondent can confirm it.",
+            "Inconsistent formats — Notice: dates or prices written differently. Check first: the format each source uses."
+          ]
+        }
+      ]
+    };
+
+    const container = document.getElementById("accordion");
+
+    CONFIG.stages.forEach((stage, index) => {
+      const panel = document.createElement("section");
+      panel.className = "panel";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "trigger";
+      btn.id = `btn-${stage.id}`;
+      const regionId = `region-${stage.id}`;
+      btn.setAttribute("aria-expanded", index === 0 ? "true" : "false");
+      btn.setAttribute("aria-controls", regionId);
+
+      const label = document.createElement("span");
+      label.textContent = stage.heading;
+      const state = document.createElement("span");
+      state.setAttribute("aria-hidden", "true");
+      state.textContent = index === 0 ? "−" : "+";
+      btn.append(label, state);
+
+      const region = document.createElement("div");
+      region.className = "content";
+      region.id = regionId;
+      region.setAttribute("role", "region");
+      region.setAttribute("aria-labelledby", btn.id);
+      region.hidden = index !== 0;
+
+      const list = document.createElement("ul");
+      stage.items.forEach((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+      });
+      region.appendChild(list);
+
+      btn.addEventListener("click", () => {
+        const expanded = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!expanded));
+        state.textContent = expanded ? "+" : "−";
+        region.hidden = expanded;
+      });
+
+      panel.append(btn, region);
+      container.appendChild(panel);
+    });
+  </script>
+</body>
+</html>
